@@ -85,6 +85,12 @@ fun SettingsScreen(
     var customOtRateText by remember(settings.defaultOvertimeHourlyRate) {
         mutableStateOf(formatClean(settings.defaultOvertimeHourlyRate))
     }
+    var monthlyGoalText by remember(settings.monthlyTargetIncome) {
+        mutableStateOf(if (settings.monthlyTargetIncome > 0) formatClean(settings.monthlyTargetIncome) else "")
+    }
+    var bdtRateText by remember(settings.bdtExchangeRate) {
+        mutableStateOf(if (settings.bdtExchangeRate > 0) formatClean(settings.bdtExchangeRate) else "")
+    }
 
     val regRateNum = regularRateText.toDoubleOrNull() ?: 0.0
     val computedOtRate = if (useMultiplier) regRateNum * multiplierValue else (customOtRateText.toDoubleOrNull() ?: 0.0)
@@ -271,6 +277,35 @@ fun SettingsScreen(
                             )
                         }
                     }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = monthlyGoalText,
+                        onValueChange = { monthlyGoalText = sanitizeNum(it) },
+                        label = { Text("${strings.monthlyGoalLabel} ($currencySymbol)") },
+                        placeholder = { Text(strings.monthlyGoalHint) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_monthly_goal")
+                    )
+
+                    if (currencyCode != "BDT") {
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = bdtRateText,
+                            onValueChange = { bdtRateText = sanitizeNum(it) },
+                            label = { Text(strings.bdtRateLabel) },
+                            placeholder = { Text(strings.bdtRateHint) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("settings_bdt_rate")
+                        )
+                    }
                 }
             }
 
@@ -305,7 +340,9 @@ fun SettingsScreen(
                                     overtimeMultiplier = multiplierValue,
                                     standardDailyHours = (standardHoursText.toDoubleOrNull() ?: settings.standardDailyHours).coerceIn(1.0, 24.0),
                                     workerName = workerName.trim(),
-                                    companyName = companyName.trim()
+                                    companyName = companyName.trim(),
+                                    monthlyTargetIncome = (monthlyGoalText.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0),
+                                    bdtExchangeRate = if (currencyCode == "BDT") 0.0 else (bdtRateText.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
                                 )
                             )
                         },

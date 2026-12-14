@@ -1,6 +1,6 @@
 {
-  "name": "Remix Probashi Hisab",
-  "description": "Expat worker calendar-based daily work hours, overtime, and monthly/yearly income tracker.",
+  "name": "Kormo Khata",
+  "description": "Kormo Khata — Expat worker calendar, overtime, monthly goal, BDT remittance & yearly income tracker.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

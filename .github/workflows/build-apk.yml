@@ -36,8 +36,8 @@ jobs:
       - name: Prepare release keystore
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'ProbashiHisab2026!' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'ProbashiHisab2026!' }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'KormoKhata2026' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'KormoKhata2026' }}
         run: |
           if [ ! -f "$KEYSTORE_PATH" ]; then
             keytool -genkeypair -noprompt -v \
@@ -49,14 +49,14 @@ jobs:
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -dname "CN=Probashi Hisab,O=ProbashiHisab,C=BD"
+              -dname "CN=Kormo Khata,O=KormoKhata,C=BD"
           fi
 
       - name: Build Release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'ProbashiHisab2026!' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'ProbashiHisab2026!' }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'KormoKhata2026' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'KormoKhata2026' }}
         run: |
           if [ -f "./gradlew" ] && [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
             chmod +x gradlew
@@ -67,22 +67,22 @@ jobs:
 
       - name: Verify and Rename APK for download
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Probashi-Hisab.apk
+          cp app/build/outputs/apk/release/app-release.apk Kormo-Khata.apk
           APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name "apksigner" 2>/dev/null | sort -V | tail -n 1 || true)
           if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --verbose Probashi-Hisab.apk
+            "$APKSIGNER" verify --verbose Kormo-Khata.apk
           fi
-          ls -lh Probashi-Hisab.apk
+          ls -lh Kormo-Khata.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v6
         with:
-          name: Probashi-Hisab-APK
-          path: Probashi-Hisab.apk
+          name: Kormo-Khata-APK
+          path: Kormo-Khata.apk
 
       - name: Publish APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Probashi-Hisab.apk --target "${{ github.sha }}" --title "Probashi Hisab APK (Latest)" --notes "Download Probashi-Hisab.apk directly to install on Android."
+          gh release create latest Kormo-Khata.apk --target "${{ github.sha }}" --title "Kormo Khata APK (Latest)" --notes "Download Kormo-Khata.apk directly to install on Android."

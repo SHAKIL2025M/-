@@ -465,6 +465,14 @@ private fun CashflowHeroCard(
                     color = if (summary.netBalance >= 0) Color.White else Color(0xFFFCA5A5)
                 )
 
+                if (settings.bdtExchangeRate > 0.0 && settings.currencyCode != "BDT") {
+                    Text(
+                        text = "≈ ${CalendarUtils.formatMoney(summary.netBalance * settings.bdtExchangeRate, "৳")}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color(0xFF9AF5CE)
+                    )
+                }
+
                 // Proportion Allocation Bar
                 val totalBasis = maxOf(summary.totalIncome, summary.sentHomeTotal + summary.livingKeptTotal, 1.0)
                 val sentRatio = (summary.sentHomeTotal / totalBasis).toFloat().coerceIn(0f, 1f)
@@ -531,6 +539,13 @@ private fun CashflowHeroCard(
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
+                            if (settings.bdtExchangeRate > 0.0 && settings.currencyCode != "BDT") {
+                                Text(
+                                    text = "≈ ${CalendarUtils.formatCompactMoney(summary.sentHomeTotal * settings.bdtExchangeRate, "৳")}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFBFDBFE)
+                                )
+                            }
                         }
                     }
 

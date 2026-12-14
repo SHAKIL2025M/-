@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,7 +29,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Translate
@@ -63,11 +67,13 @@ import com.example.util.CalendarDayCell
 import com.example.util.CalendarUtils
 import com.example.util.YearMonthKey
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalendarScreen(
     selectedMonth: YearMonthKey,
     selectedDateKey: String,
     logsByDate: Map<String, WorkLogEntity>,
+    latestWorkLog: WorkLogEntity?,
     monthSummary: MonthlySummary,
     settings: WorkerSettings,
     strings: AppStrings,
@@ -75,6 +81,8 @@ fun CalendarScreen(
     onNextMonth: () -> Unit,
     onJumpToday: () -> Unit,
     onDateClick: (String) -> Unit,
+    onQuickStandardLog: (String) -> Unit,
+    onCopyLastLog: (WorkLogEntity, String) -> Unit,
     onToggleLanguage: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCashflow: () -> Unit
@@ -323,9 +331,12 @@ fun CalendarScreen(
                 SelectedDateDetailCard(
                     dateKey = selectedDateKey,
                     log = selectedLog,
+                    latestWorkLog = latestWorkLog,
                     settings = settings,
                     strings = strings,
-                    onEditClick = { onDateClick(selectedDateKey) }
+                    onEditClick = { onDateClick(selectedDateKey) },
+                    onQuickStandardLog = { onQuickStandardLog(selectedDateKey) },
+                    onCopyLastLog = { src -> onCopyLastLog(src, selectedDateKey) }
                 )
             }
 
@@ -414,6 +425,64 @@ private fun MonthlyHeroCard(
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
+
+                if (settings.bdtExchangeRate > 0.0 && settings.currencyCode != "BDT") {
+                    val bdtAmount = monthSummary.totalIncome * settings.bdtExchangeRate
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "≈ ${CalendarUtils.formatMoney(bdtAmount, "৳")}",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF9AF5CE)
+                    )
+                }
+
+                if (settings.monthlyTargetIncome > 0.0) {
+                    val target = settings.monthlyTargetIncome
+                    val ratio = (monthSummary.totalIncome / target).toFloat().coerceIn(0f, 1f)
+                    val pct = ((monthSummary.totalIncome / target) * 100).toInt().coerceAtMost(999)
+                    val remaining = (target - monthSummary.totalIncome).coerceAtLeast(0.0)
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (remaining <= 0.0) {
+                                strings.goalAchievedLabel
+                            } else {
+                                "${strings.goalRemainingLabel}: ${CalendarUtils.formatCompactMoney(remaining, settings.currencySymbol)}"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFFFDE68A)
+                        )
+                        Text(
+                            text = "$pct%",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                    Spacer(Modifier.height(5.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.14f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(ratio.coerceAtLeast(0.02f))
+                                .height(6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (remaining <= 0.0) Color(0xFF34D399) else Color(0xFFF6C453)
+                                )
+                        )
+                    }
+                }
 
                 Spacer(Modifier.height(14.dp))
 
@@ -647,13 +716,17 @@ private fun LegendDot(color: Color, label: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SelectedDateDetailCard(
     dateKey: String,
     log: WorkLogEntity?,
+    latestWorkLog: WorkLogEntity?,
     settings: WorkerSettings,
     strings: AppStrings,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    onQuickStandardLog: () -> Unit,
+    onCopyLastLog: (WorkLogEntity) -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(22.dp),
@@ -718,6 +791,78 @@ private fun SelectedDateDetailCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(Modifier.height(12.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onQuickStandardLog() }
+                            .minimumInteractiveComponentSize()
+                            .testTag("quick_standard_shift_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Bolt,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = "${strings.quickStandardShift} (${CalendarUtils.formatHours(settings.standardDailyHours)}h)",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+
+                    if (latestWorkLog != null) {
+                        val copyLabel = if (latestWorkLog.overtimeHours > 0) {
+                            "${strings.copyLastDay} (${CalendarUtils.formatHours(latestWorkLog.regularHours)}+${CalendarUtils.formatHours(latestWorkLog.overtimeHours)}h)"
+                        } else {
+                            "${strings.copyLastDay} (${CalendarUtils.formatHours(latestWorkLog.regularHours)}h)"
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onCopyLastLog(latestWorkLog) }
+                                .minimumInteractiveComponentSize()
+                                .testTag("copy_last_shift_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ContentCopy,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = copyLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

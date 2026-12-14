@@ -61,8 +61,8 @@ class WorkLogRepository(
         val financeEntries = financeDao.getAllEntriesOnce()
 
         val root = JSONObject().apply {
-            put("app", "ProbashiHisab")
-            put("version", 2)
+            put("app", "KormoKhata")
+            put("version", 3)
             put("exportedAt", System.currentTimeMillis())
 
             put("settings", JSONObject().apply {
@@ -79,6 +79,8 @@ class WorkLogRepository(
                 put("language", currentSettings.language.code)
                 put("workerName", currentSettings.workerName)
                 put("companyName", currentSettings.companyName)
+                put("monthlyTargetIncome", currentSettings.monthlyTargetIncome)
+                put("bdtExchangeRate", currentSettings.bdtExchangeRate)
             })
 
             val logsArray = JSONArray()
@@ -187,7 +189,9 @@ class WorkLogRepository(
                     defaultBreakMinutes = settingsObj.optInt("defaultBreakMinutes", 60),
                     language = AppLanguage.fromCode(settingsObj.optString("language", "bn")),
                     workerName = settingsObj.optString("workerName", ""),
-                    companyName = settingsObj.optString("companyName", "")
+                    companyName = settingsObj.optString("companyName", ""),
+                    monthlyTargetIncome = settingsObj.optDouble("monthlyTargetIncome", 0.0).coerceAtLeast(0.0),
+                    bdtExchangeRate = settingsObj.optDouble("bdtExchangeRate", 0.0).coerceAtLeast(0.0)
                 )
                 settingsDataStore.updateSettings(restored)
                 settingsRestored = true

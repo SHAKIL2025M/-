@@ -49,7 +49,9 @@ data class WorkerSettings(
     val defaultBreakMinutes: Int = 60,
     val language: AppLanguage = AppLanguage.BENGALI,
     val workerName: String = "",
-    val companyName: String = ""
+    val companyName: String = "",
+    val monthlyTargetIncome: Double = 0.0,
+    val bdtExchangeRate: Double = 0.0
 ) {
     val effectiveOvertimeRate: Double
         get() = if (useOvertimeMultiplier) {

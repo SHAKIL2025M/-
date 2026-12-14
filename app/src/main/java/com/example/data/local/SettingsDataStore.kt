@@ -32,6 +32,8 @@ class SettingsDataStore(private val context: Context) {
         val LANGUAGE = stringPreferencesKey("language")
         val WORKER_NAME = stringPreferencesKey("worker_name")
         val COMPANY_NAME = stringPreferencesKey("company_name")
+        val MONTHLY_TARGET_INCOME = doublePreferencesKey("monthly_target_income")
+        val BDT_EXCHANGE_RATE = doublePreferencesKey("bdt_exchange_rate")
     }
 
     val settingsFlow: Flow<WorkerSettings> = context.settingsDataStore.data.map { prefs ->
@@ -48,7 +50,9 @@ class SettingsDataStore(private val context: Context) {
             defaultBreakMinutes = prefs[Keys.DEFAULT_BREAK_MINUTES] ?: 60,
             language = AppLanguage.fromCode(prefs[Keys.LANGUAGE]),
             workerName = prefs[Keys.WORKER_NAME] ?: "",
-            companyName = prefs[Keys.COMPANY_NAME] ?: ""
+            companyName = prefs[Keys.COMPANY_NAME] ?: "",
+            monthlyTargetIncome = prefs[Keys.MONTHLY_TARGET_INCOME] ?: 0.0,
+            bdtExchangeRate = prefs[Keys.BDT_EXCHANGE_RATE] ?: 0.0
         )
     }
 
@@ -67,6 +71,8 @@ class SettingsDataStore(private val context: Context) {
             prefs[Keys.LANGUAGE] = settings.language.code
             prefs[Keys.WORKER_NAME] = settings.workerName
             prefs[Keys.COMPANY_NAME] = settings.companyName
+            prefs[Keys.MONTHLY_TARGET_INCOME] = settings.monthlyTargetIncome
+            prefs[Keys.BDT_EXCHANGE_RATE] = settings.bdtExchangeRate
         }
     }
 

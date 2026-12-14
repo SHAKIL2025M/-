@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.model.AppLanguage
+import com.example.data.model.DayStatus
 import com.example.data.model.FinanceCategory
 import com.example.data.model.FinanceEntryEntity
 import com.example.data.model.WorkLogEntity
 import com.example.data.model.WorkerSettings
 import com.example.data.repository.BackupImportResult
 import com.example.data.repository.WorkLogRepository
+import com.example.util.AppStrings
 import com.example.util.CalendarUtils
 import com.example.util.YearMonthKey
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -91,6 +93,17 @@ class WorkLogViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyMap()
+        )
+
+    val latestWorkLog: StateFlow<WorkLogEntity?> = allLogs
+        .map { logs ->
+            logs.filter { it.status == DayStatus.WORK && it.totalHours > 0.0 }
+                .maxByOrNull { it.dateKey }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
         )
 
     private val _selectedMonth = MutableStateFlow(CalendarUtils.currentYearMonth())
@@ -187,6 +200,66 @@ class WorkLogViewModel(
             _editorDateKey.value = null
             _uiEvents.tryEmit(feedbackMessage)
         }
+    }
+
+    fun quickLogStandardDay(dateKey: String, feedbackMessage: String) {
+        viewModelScope.launch {
+            val s = settings.value
+            val log = WorkLogEntity(
+                dateKey = dateKey,
+                regularHours = s.standardDailyHours,
+                overtimeHours = 0.0,
+                regularHourlyRate = s.defaultRegularHourlyRate,
+                overtimeHourlyRate = s.effectiveOvertimeRate,
+                startTimeMinutes = s.defaultStartMinutes,
+                endTimeMinutes = s.defaultEndMinutes,
+                breakMinutes = s.defaultBreakMinutes,
+                dayStatus = DayStatus.WORK.code,
+                note = ""
+            )
+            repository.saveLog(log)
+            _uiEvents.tryEmit(feedbackMessage)
+        }
+    }
+
+    fun copyLogToDate(sourceLog: WorkLogEntity, targetDateKey: String, feedbackMessage: String) {
+        viewModelScope.launch {
+            val copied = sourceLog.copy(
+                dateKey = targetDateKey,
+                updatedAt = System.currentTimeMillis()
+            )
+            repository.saveLog(copied)
+            _uiEvents.tryEmit(feedbackMessage)
+        }
+    }
+
+    fun buildShareableMonthlySummary(
+        summary: MonthlySummary,
+        currentSettings: WorkerSettings,
+        strings: AppStrings
+    ): String {
+        val ymLabel = "${CalendarUtils.monthName(summary.yearMonth.month, currentSettings.language)} ${summary.yearMonth.year}"
+        val sym = currentSettings.currencySymbol
+        return buildString {
+            appendLine("${strings.appTitle} — $ymLabel")
+            if (currentSettings.workerName.isNotBlank()) {
+                appendLine(currentSettings.workerName)
+            }
+            appendLine("--------------------")
+            appendLine("${strings.workingDays}: ${summary.workingDays}")
+            appendLine("${strings.regularLabel}: ${CalendarUtils.formatHours(summary.totalRegularHours)} ${strings.hoursUnit} (${CalendarUtils.formatMoney(summary.totalRegularIncome, sym)})")
+            appendLine("${strings.overtime}: ${CalendarUtils.formatHours(summary.totalOvertimeHours)} ${strings.hoursUnit} (${CalendarUtils.formatMoney(summary.totalOvertimeIncome, sym)})")
+            appendLine("${strings.totalIncome}: ${CalendarUtils.formatMoney(summary.totalIncome, sym)}")
+            if (currentSettings.bdtExchangeRate > 0 && currentSettings.currencyCode != "BDT") {
+                val bdtTotal = summary.totalIncome * currentSettings.bdtExchangeRate
+                appendLine("≈ ${CalendarUtils.formatMoney(bdtTotal, "৳")}")
+            }
+            if (summary.sentHomeTotal > 0 || summary.livingKeptTotal > 0) {
+                appendLine("${strings.sentHomeLabel}: ${CalendarUtils.formatMoney(summary.sentHomeTotal, sym)}")
+                appendLine("${strings.livingKeptLabel}: ${CalendarUtils.formatMoney(summary.livingKeptTotal, sym)}")
+                appendLine("${strings.netBalanceLabel}: ${CalendarUtils.formatMoney(summary.netBalance, sym)}")
+            }
+        }.trim()
     }
 
     fun saveFinanceEntry(entry: FinanceEntryEntity, feedbackMessage: String) {

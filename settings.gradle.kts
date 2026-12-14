@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Probashi Hisab"
+rootProject.name = "Kormo Khata"
 
 include(":app")

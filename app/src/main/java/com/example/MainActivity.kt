@@ -1,5 +1,6 @@
 package com.example
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -99,6 +100,7 @@ fun ProbashiHisabApp(
 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val logsByDate by viewModel.logsByDate.collectAsStateWithLifecycle()
+    val latestWorkLog by viewModel.latestWorkLog.collectAsStateWithLifecycle()
     val selectedMonth by viewModel.selectedMonth.collectAsStateWithLifecycle()
     val selectedDateKey by viewModel.selectedDateKey.collectAsStateWithLifecycle()
     val monthSummary by viewModel.currentMonthSummary.collectAsStateWithLifecycle()
@@ -293,6 +295,7 @@ fun ProbashiHisabApp(
                         selectedMonth = selectedMonth,
                         selectedDateKey = selectedDateKey,
                         logsByDate = logsByDate,
+                        latestWorkLog = latestWorkLog,
                         monthSummary = monthSummary,
                         settings = settings,
                         strings = strings,
@@ -300,6 +303,8 @@ fun ProbashiHisabApp(
                         onNextMonth = { viewModel.nextMonth() },
                         onJumpToday = { viewModel.jumpToToday() },
                         onDateClick = { dateKey -> viewModel.selectDateAndOpenEditor(dateKey) },
+                        onQuickStandardLog = { dateKey -> viewModel.quickLogStandardDay(dateKey, strings.savedSuccess) },
+                        onCopyLastLog = { src, targetKey -> viewModel.copyLogToDate(src, targetKey, strings.savedSuccess) },
                         onToggleLanguage = { viewModel.toggleLanguage() },
                         onOpenSettings = { navigateTopLevel(AppRoutes.SETTINGS) },
                         onOpenCashflow = { navigateTopLevel(AppRoutes.CASHFLOW) }
@@ -332,13 +337,21 @@ fun ProbashiHisabApp(
                         onEditDate = { dateKey -> viewModel.openEditor(dateKey) },
                         onExportMonthCsv = {
                             pendingCsvScope = selectedMonth.year to selectedMonth.month
-                            val fileName = "probashi_hisab_${selectedMonth.year}_${"%02d".format(selectedMonth.month)}.csv"
+                            val fileName = "kormo_khata_${selectedMonth.year}_${"%02d".format(selectedMonth.month)}.csv"
                             exportCsvLauncher.launch(fileName)
                         },
                         onExportYearCsv = {
                             pendingCsvScope = selectedReportYear to null
-                            val fileName = "probashi_hisab_${selectedReportYear}.csv"
+                            val fileName = "kormo_khata_${selectedReportYear}.csv"
                             exportCsvLauncher.launch(fileName)
+                        },
+                        onShareMonthSummary = {
+                            val summaryText = viewModel.buildShareableMonthlySummary(monthSummary, settings, strings)
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, summaryText)
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, strings.shareSummary))
                         }
                     )
                 }
@@ -355,7 +368,7 @@ fun ProbashiHisabApp(
                         },
                         onBackupJson = {
                             val today = CalendarUtils.todayKey()
-                            backupJsonLauncher.launch("probashi_hisab_backup_$today.json")
+                            backupJsonLauncher.launch("kormo_khata_backup_$today.json")
                         },
                         onRestoreJson = {
                             restoreJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
@@ -363,7 +376,7 @@ fun ProbashiHisabApp(
                         onExportCsv = {
                             pendingCsvScope = null to null
                             val today = CalendarUtils.todayKey()
-                            exportCsvLauncher.launch("probashi_hisab_all_$today.csv")
+                            exportCsvLauncher.launch("kormo_khata_all_$today.csv")
                         }
                     )
                 }

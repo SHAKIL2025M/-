@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -81,7 +82,8 @@ fun ReportsScreen(
     onSelectMonthFromYear: (YearMonthKey) -> Unit,
     onEditDate: (String) -> Unit,
     onExportMonthCsv: () -> Unit,
-    onExportYearCsv: () -> Unit
+    onExportYearCsv: () -> Unit,
+    onShareMonthSummary: () -> Unit
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Monthly, 1 = Yearly
     var overtimeOnlyFilter by remember { mutableStateOf(false) }
@@ -142,7 +144,8 @@ fun ReportsScreen(
                     MonthlyReportHeroCard(
                         summary = monthSummary,
                         settings = settings,
-                        strings = strings
+                        strings = strings,
+                        onShareSummary = onShareMonthSummary
                     )
                 }
 
@@ -331,7 +334,8 @@ private fun PeriodSelectorRow(
 private fun MonthlyReportHeroCard(
     summary: MonthlySummary,
     settings: WorkerSettings,
-    strings: AppStrings
+    strings: AppStrings,
+    onShareSummary: () -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -341,17 +345,43 @@ private fun MonthlyReportHeroCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = strings.totalIncome,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = CalendarUtils.formatMoney(summary.totalIncome, settings.currencySymbol),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = strings.totalIncome,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = CalendarUtils.formatMoney(summary.totalIncome, settings.currencySymbol),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (settings.bdtExchangeRate > 0.0 && settings.currencyCode != "BDT") {
+                        Text(
+                            text = "≈ ${CalendarUtils.formatMoney(summary.totalIncome * settings.bdtExchangeRate, "৳")}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                OutlinedButton(
+                    onClick = onShareSummary,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("share_month_summary_button")
+                ) {
+                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(strings.shareSummary, style = MaterialTheme.typography.labelLarge)
+                }
+            }
 
             Spacer(Modifier.height(14.dp))
 

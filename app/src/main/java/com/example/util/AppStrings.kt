@@ -105,13 +105,22 @@ data class AppStrings(
     val yearNetSavings: String,
     val cashflowSavedMsg: String,
     val cashflowDeletedMsg: String,
-    val earnedLabel: String
+    val earnedLabel: String,
+    val monthlyGoalLabel: String,
+    val monthlyGoalHint: String,
+    val goalAchievedLabel: String,
+    val goalRemainingLabel: String,
+    val bdtRateLabel: String,
+    val bdtRateHint: String,
+    val quickStandardShift: String,
+    val copyLastDay: String,
+    val shareSummary: String
 )
 
 fun stringsFor(language: AppLanguage): AppStrings {
     return if (language == AppLanguage.BENGALI) {
         AppStrings(
-            appTitle = "প্রবাসী হিসাব",
+            appTitle = "কর্ম খাতা",
             navCalendar = "ক্যালেন্ডার",
             navCashflow = "পাঠানো ও খরচ",
             navReports = "মাস ও বছর",
@@ -212,11 +221,20 @@ fun stringsFor(language: AppLanguage): AppStrings {
             yearNetSavings = "বছর শেষে হাতে মোট জমা",
             cashflowSavedMsg = "লেনদেন সফলভাবে যুক্ত হয়েছে",
             cashflowDeletedMsg = "লেনদেন মুছে ফেলা হয়েছে",
-            earnedLabel = "আয়"
+            earnedLabel = "আয়",
+            monthlyGoalLabel = "মাসিক আয়ের লক্ষ্য (ঐচ্ছিক)",
+            monthlyGoalHint = "যেমন: 1500 (০ হলে বন্ধ থাকবে)",
+            goalAchievedLabel = "লক্ষ্য পূর্ণ হয়েছে!",
+            goalRemainingLabel = "লক্ষ্যে পৌঁছাতে বাকি",
+            bdtRateLabel = "বাংলাদেশি টাকা রেট (১ = ? ৳)",
+            bdtRateHint = "যেমন: 128 (হিসাব দেখতে চাইলে)",
+            quickStandardShift = "১ ক্লিকে স্ট্যান্ডার্ড ডিউটি",
+            copyLastDay = "আগের দিনের মতো সেভ",
+            shareSummary = "হিসাব শেয়ার"
         )
     } else {
         AppStrings(
-            appTitle = "Probashi Hisab",
+            appTitle = "Kormo Khata",
             navCalendar = "Calendar",
             navCashflow = "Remittance",
             navReports = "Reports",
@@ -317,7 +335,16 @@ fun stringsFor(language: AppLanguage): AppStrings {
             yearNetSavings = "Year-End Net Balance",
             cashflowSavedMsg = "Transaction added",
             cashflowDeletedMsg = "Transaction deleted",
-            earnedLabel = "Earned"
+            earnedLabel = "Earned",
+            monthlyGoalLabel = "Monthly Income Goal (Optional)",
+            monthlyGoalHint = "e.g. 1500 (0 to hide)",
+            goalAchievedLabel = "Monthly goal reached!",
+            goalRemainingLabel = "Remaining to goal",
+            bdtRateLabel = "BDT Exchange Rate (1 = ? ৳)",
+            bdtRateHint = "e.g. 128 (for ৳ preview)",
+            quickStandardShift = "Quick Standard Shift",
+            copyLastDay = "Copy Last Shift",
+            shareSummary = "Share Summary"
         )
     }
 }
