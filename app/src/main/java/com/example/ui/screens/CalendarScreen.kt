@@ -574,7 +574,7 @@ private fun CalendarCellItem(
                 color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             )
 
-            if (hasWork && log != null) {
+            if (log != null && log.totalHours > 0.0) {
                 val label = if (hasOvertime) {
                     "${CalendarUtils.formatHours(log.regularHours)}+${CalendarUtils.formatHours(log.overtimeHours)}"
                 } else {
