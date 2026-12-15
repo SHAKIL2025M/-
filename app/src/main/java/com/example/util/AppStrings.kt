@@ -120,7 +120,7 @@ data class AppStrings(
 fun stringsFor(language: AppLanguage): AppStrings {
     return if (language == AppLanguage.BENGALI) {
         AppStrings(
-            appTitle = "কর্ম খাতা",
+            appTitle = "আপন খাতা",
             navCalendar = "ক্যালেন্ডার",
             navCashflow = "পাঠানো ও খরচ",
             navReports = "মাস ও বছর",
@@ -234,7 +234,7 @@ fun stringsFor(language: AppLanguage): AppStrings {
         )
     } else {
         AppStrings(
-            appTitle = "Kormo Khata",
+            appTitle = "Apon Khata",
             navCalendar = "Calendar",
             navCashflow = "Remittance",
             navReports = "Reports",

@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -42,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -204,9 +207,15 @@ fun ProbashiHisabApp(
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
+            Column {
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+                )
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp
+                ) {
                 NavigationBarItem(
                     selected = currentRoute == AppRoutes.CALENDAR,
                     onClick = { navigateTopLevel(AppRoutes.CALENDAR) },
@@ -278,6 +287,7 @@ fun ProbashiHisabApp(
                     ),
                     modifier = Modifier.testTag("nav_settings")
                 )
+                }
             }
         }
     ) { innerPadding ->
@@ -337,12 +347,12 @@ fun ProbashiHisabApp(
                         onEditDate = { dateKey -> viewModel.openEditor(dateKey) },
                         onExportMonthCsv = {
                             pendingCsvScope = selectedMonth.year to selectedMonth.month
-                            val fileName = "kormo_khata_${selectedMonth.year}_${"%02d".format(selectedMonth.month)}.csv"
+                            val fileName = "apon_khata_${selectedMonth.year}_${"%02d".format(selectedMonth.month)}.csv"
                             exportCsvLauncher.launch(fileName)
                         },
                         onExportYearCsv = {
                             pendingCsvScope = selectedReportYear to null
-                            val fileName = "kormo_khata_${selectedReportYear}.csv"
+                            val fileName = "apon_khata_${selectedReportYear}.csv"
                             exportCsvLauncher.launch(fileName)
                         },
                         onShareMonthSummary = {
@@ -368,7 +378,7 @@ fun ProbashiHisabApp(
                         },
                         onBackupJson = {
                             val today = CalendarUtils.todayKey()
-                            backupJsonLauncher.launch("kormo_khata_backup_$today.json")
+                            backupJsonLauncher.launch("apon_khata_backup_$today.json")
                         },
                         onRestoreJson = {
                             restoreJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
@@ -376,7 +386,7 @@ fun ProbashiHisabApp(
                         onExportCsv = {
                             pendingCsvScope = null to null
                             val today = CalendarUtils.todayKey()
-                            exportCsvLauncher.launch("kormo_khata_all_$today.csv")
+                            exportCsvLauncher.launch("apon_khata_all_$today.csv")
                         }
                     )
                 }

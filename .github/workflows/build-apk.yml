@@ -36,8 +36,8 @@ jobs:
       - name: Prepare release keystore
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'KormoKhata2026' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'KormoKhata2026' }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'AponKhata2026' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'AponKhata2026' }}
         run: |
           if [ ! -f "$KEYSTORE_PATH" ]; then
             keytool -genkeypair -noprompt -v \
@@ -49,14 +49,14 @@ jobs:
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -dname "CN=Kormo Khata,O=KormoKhata,C=BD"
+              -dname "CN=Apon Khata,O=AponKhata,C=BD"
           fi
 
       - name: Build Release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'KormoKhata2026' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'KormoKhata2026' }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'AponKhata2026' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'AponKhata2026' }}
         run: |
           if [ -f "./gradlew" ] && [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
             chmod +x gradlew
@@ -65,24 +65,40 @@ jobs:
             gradle assembleRelease --no-daemon --no-configuration-cache
           fi
 
-      - name: Verify and Rename APK for download
+      - name: Align, Sign (v1+v2+v3) and Verify APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'AponKhata2026' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'AponKhata2026' }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Kormo-Khata.apk
-          APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name "apksigner" 2>/dev/null | sort -V | tail -n 1 || true)
-          if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --verbose Kormo-Khata.apk
+          BUILD_TOOLS_DIR=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          if [ -n "$BUILD_TOOLS_DIR" ] && [ -x "$BUILD_TOOLS_DIR/zipalign" ] && [ -x "$BUILD_TOOLS_DIR/apksigner" ]; then
+            "$BUILD_TOOLS_DIR/zipalign" -f -p 4 app/build/outputs/apk/release/app-release.apk Apon-Khata-aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" sign \
+              --ks "$KEYSTORE_PATH" \
+              --ks-key-alias upload \
+              --ks-pass "pass:$STORE_PASSWORD" \
+              --key-pass "pass:$KEY_PASSWORD" \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out Apon-Khata.apk \
+              Apon-Khata-aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs Apon-Khata.apk
+          else
+            cp app/build/outputs/apk/release/app-release.apk Apon-Khata.apk
           fi
-          ls -lh Kormo-Khata.apk
+          ls -lh Apon-Khata.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v6
         with:
-          name: Kormo-Khata-APK
-          path: Kormo-Khata.apk
+          name: Apon-Khata-APK
+          path: Apon-Khata.apk
 
       - name: Publish APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Kormo-Khata.apk --target "${{ github.sha }}" --title "Kormo Khata APK (Latest)" --notes "Download Kormo-Khata.apk directly to install on Android."
+          gh release create latest Apon-Khata.apk --target "${{ github.sha }}" --title "Apon Khata APK (Latest)" --notes "Download Apon-Khata.apk directly to install on Android."

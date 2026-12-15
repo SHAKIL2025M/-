@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.WorkerSettings
 import com.example.ui.theme.CoralLivingLight
+import com.example.ui.theme.MonoFontFamily
 import com.example.ui.viewmodel.MonthlySummary
 import com.example.ui.viewmodel.YearlySummary
 import com.example.util.AppStrings
@@ -359,7 +360,10 @@ private fun MonthlyReportHeroCard(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = CalendarUtils.formatMoney(summary.totalIncome, settings.currencySymbol),
-                        style = MaterialTheme.typography.displaySmall,
+                        style = MaterialTheme.typography.displaySmall.copy(
+                            fontFamily = MonoFontFamily,
+                            letterSpacing = (-1).sp
+                        ),
                         fontWeight = FontWeight.Bold
                     )
                     if (settings.bdtExchangeRate > 0.0 && settings.currencyCode != "BDT") {

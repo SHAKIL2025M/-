@@ -54,6 +54,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -62,10 +64,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.model.FinanceCategory
 import com.example.data.model.FinanceEntryEntity
 import com.example.data.model.WorkerSettings
 import com.example.ui.theme.CoralLivingLight
+import com.example.ui.theme.MonoFontFamily
 import com.example.ui.viewmodel.MonthlySummary
 import com.example.util.AppStrings
 import com.example.util.CalendarUtils
@@ -424,12 +428,25 @@ private fun CashflowHeroCard(
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, Color(0xFF337896).copy(alpha = 0.45f)),
+        border = BorderStroke(1.dp, Color(0xFF60A5FA).copy(alpha = 0.35f)),
+        shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(
             modifier = Modifier
                 .background(gradient)
+                .drawBehind {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF60A5FA).copy(alpha = 0.18f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.85f, size.height * 0.18f),
+                            radius = size.width * 0.52f
+                        )
+                    )
+                }
                 .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -444,12 +461,12 @@ private fun CashflowHeroCard(
                         color = Color(0xFF9AF5CE)
                     )
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = Color.White.copy(alpha = 0.12f)
                     ) {
                         Text(
                             text = "${strings.earnedLabel}: ${CalendarUtils.formatMoney(summary.totalIncome, settings.currencySymbol)}",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
@@ -460,7 +477,10 @@ private fun CashflowHeroCard(
 
                 Text(
                     text = CalendarUtils.formatMoney(summary.netBalance, settings.currencySymbol),
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontFamily = MonoFontFamily,
+                        letterSpacing = (-1).sp
+                    ),
                     fontWeight = FontWeight.Bold,
                     color = if (summary.netBalance >= 0) Color.White else Color(0xFFFCA5A5)
                 )

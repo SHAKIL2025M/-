@@ -49,6 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -61,6 +63,7 @@ import com.example.data.model.AppLanguage
 import com.example.data.model.DayStatus
 import com.example.data.model.WorkLogEntity
 import com.example.data.model.WorkerSettings
+import com.example.ui.theme.MonoFontFamily
 import com.example.ui.viewmodel.MonthlySummary
 import com.example.util.AppStrings
 import com.example.util.CalendarDayCell
@@ -112,32 +115,58 @@ fun CalendarScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (settings.workerName.isNotBlank()) {
-                                "${strings.appTitle} • ${settings.workerName}"
-                            } else {
-                                strings.appTitle
-                            },
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val rateText = "${settings.currencySymbol}${CalendarUtils.formatHours(settings.defaultRegularHourlyRate)}/hr • OT ${settings.currencySymbol}${CalendarUtils.formatHours(settings.effectiveOvertimeRate)}/hr"
-                        val subtitle = if (settings.companyName.isNotBlank()) {
-                            "${settings.companyName} • $rateText"
-                        } else {
-                            rateText
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Color(0xFF072B22), Color(0xFF0D5C43))
+                                    )
+                                )
+                        ) {
+                            Text(
+                                text = if (settings.language == AppLanguage.BENGALI) "আখ" else "AK",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFFF6C453),
+                                letterSpacing = (-0.5).sp
+                            )
                         }
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable { onOpenSettings() }
-                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (settings.workerName.isNotBlank()) {
+                                    "${strings.appTitle} • ${settings.workerName}"
+                                } else {
+                                    strings.appTitle
+                                },
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.3).sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val rateText = "${settings.currencySymbol}${CalendarUtils.formatHours(settings.defaultRegularHourlyRate)}/hr • OT ${settings.currencySymbol}${CalendarUtils.formatHours(settings.effectiveOvertimeRate)}/hr"
+                            val subtitle = if (settings.companyName.isNotBlank()) {
+                                "${settings.companyName} • $rateText"
+                            } else {
+                                rateText
+                            }
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.clickable { onOpenSettings() }
+                            )
+                        }
                     }
 
                     Spacer(Modifier.width(8.dp))
@@ -375,21 +404,43 @@ private fun MonthlyHeroCard(
 ) {
     val gradient = Brush.linearGradient(
         colors = listOf(
-            Color(0xFF072B22),
-            Color(0xFF0C4838),
-            Color(0xFF0E2938)
+            Color(0xFF061E18),
+            Color(0xFF0B3A2E),
+            Color(0xFF0D2230)
         )
     )
     Surface(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(24.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, Color(0xFF2FA883).copy(alpha = 0.45f)),
-        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, Color(0xFF34D399).copy(alpha = 0.35f)),
+        shadowElevation = 6.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(
             modifier = Modifier
                 .background(gradient)
+                .drawBehind {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF2EE59D).copy(alpha = 0.18f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.85f, size.height * 0.15f),
+                            radius = size.width * 0.55f
+                        )
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFFF6C453).copy(alpha = 0.14f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.12f, size.height * 0.88f),
+                            radius = size.width * 0.45f
+                        )
+                    )
+                }
                 .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -399,29 +450,35 @@ private fun MonthlyHeroCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${CalendarUtils.monthName(monthSummary.yearMonth.month, settings.language)} ${monthSummary.yearMonth.year}",
-                        style = MaterialTheme.typography.labelLarge,
+                        text = "${CalendarUtils.monthName(monthSummary.yearMonth.month, settings.language)} ${monthSummary.yearMonth.year}".uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
                         color = Color(0xFF9AF5CE)
                     )
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.12f),
-                        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f))
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.White.copy(alpha = 0.10f),
+                        border = BorderStroke(0.75.dp, Color.White.copy(alpha = 0.20f))
                     ) {
                         Text(
                             text = "${monthSummary.workingDays} ${strings.workingDays}",
                             style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
                 }
 
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
 
                 Text(
                     text = CalendarUtils.formatMoney(monthSummary.totalIncome, settings.currencySymbol),
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontFamily = MonoFontFamily,
+                        letterSpacing = (-1).sp
+                    ),
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
@@ -620,12 +677,12 @@ private fun CalendarCellItem(
     }
 
     Surface(
-        shape = RoundedCornerShape(13.dp),
+        shape = RoundedCornerShape(11.dp),
         color = animatedBg,
         border = borderStroke,
         modifier = modifier
-            .height(58.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .height(60.dp)
+            .clip(RoundedCornerShape(11.dp))
             .clickable(onClick = onClick)
             .testTag("calendar_day_${cell.dateKey}")
     ) {
@@ -638,7 +695,7 @@ private fun CalendarCellItem(
         ) {
             Text(
                 text = cell.dayOfMonth.toString(),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = MonoFontFamily),
                 fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.SemiBold,
                 color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             )
@@ -651,7 +708,8 @@ private fun CalendarCellItem(
                 }
                 Text(
                     text = label,
-                    fontSize = 10.sp,
+                    fontFamily = MonoFontFamily,
+                    fontSize = 9.5.sp,
                     lineHeight = 11.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,

@@ -61,7 +61,7 @@ class WorkLogRepository(
         val financeEntries = financeDao.getAllEntriesOnce()
 
         val root = JSONObject().apply {
-            put("app", "KormoKhata")
+            put("app", "AponKhata")
             put("version", 3)
             put("exportedAt", System.currentTimeMillis())
 

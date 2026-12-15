@@ -1,6 +1,6 @@
 {
-  "name": "Kormo Khata",
-  "description": "Kormo Khata — Expat worker calendar, overtime, monthly goal, BDT remittance & yearly income tracker.",
+  "name": "Apon Khata",
+  "description": "Apon Khata — Expat worker calendar, overtime, monthly goal, BDT remittance & yearly income ledger.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
